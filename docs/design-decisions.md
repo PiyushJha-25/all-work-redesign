@@ -1,0 +1,12 @@
+# Design decisions — All work
+
+At 10 am, a producer needs to answer:
+1. Which jobs are overdue or due today?
+2. What is blocked or waiting for client review, and who owns the follow-up?
+3. Which actionable work should we tackle first?
+
+The original list makes the reader scan nine columns and 50 equally weighted rows. For example, WRD-128 is both blocked and four days late, yet appears 28th. Completed jobs and repeated client/brand labels consume attention.
+
+Move a small set of clickable deadline/status totals above the work list. Sort unresolved risks ahead of upcoming work, with overdue and blocked together in a single attention group. Retain status and due date independently, since a job can be both late and blocked. Separate client review from actionable work and collapse completed jobs. Group client and brand under the job title and expose original ID, type and owner details in an expandable panel. Replace inactive navigation links with working client filters. Use accessible text labels instead of relying on color.
+
+Use the dataset's fixed date (20 November 2026); completed jobs cannot be overdue. Client review indicates an external dependency; blocked does not identify a blocker or its cause, so show the assigned owner, not an invented party. Keep all original records and IDs. Overload repeats the supplied records with distinct demo IDs; no new source fields.
