@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {predicates,scenario,group,ordered,filterJobs} from '../logic.mjs';
+const {today,items}=JSON.parse(readFileSync(new URL('../data/work-items.json',import.meta.url)));
+const directory=JSON.parse(readFileSync(new URL('../data/people-and-clients.json',import.meta.url)));
+const people=Object.fromEntries(directory.people.map(p=>[p.initials,p]));
+assert.equal(items.length,50);
+for(const [k,n] of Object.entries({overdue:10,blocked:4,today:5,review:8,urgent:5,done:9}))assert.equal(items.filter(j=>predicates[k](j,today)).length,n,k);
+assert.equal(scenario(items,'empty').length,0);
+const overloaded=scenario(items,'overload');assert.equal(overloaded.length,250);assert.equal(new Set(overloaded.map(j=>j.id)).size,250);
+assert.equal(group(items.find(j=>j.id==='WRD-128'),today),'attention');
+assert.equal(ordered(items.filter(j=>group(j,today)==='attention'),today)[0].id,'WRD-128');
+assert.equal(filterJobs(items,today,{quick:'all',search:'Riya Menon',client:'',status:'',priority:'',owner:''},people).every(j=>j.owners.includes('RM')),true);
+assert.equal(filterJobs(items,today,{quick:'all',search:'',client:'Bloom Skincare',status:'blocked',priority:'',owner:''},people).length,2);
+console.log('All dataset and filter checks passed.');

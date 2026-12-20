@@ -1,58 +1,31 @@
-# Frontend assignment: "What do I do first?"
+# All work — Studio Workspace
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A priority-first redesign of the supplied production work tracker. Built with native HTML, CSS and JavaScript; no dependencies or build step.
 
-![The starting screen](docs/starting-screen.png)
-
-All names, clients and brands in this repo are made up.
-
-## Your task
-
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
-
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
-
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
-
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
-
-**Time:** about 5 hours in total. Take up to 5 days.
-
-**AI tools are allowed.** Add a short note on how you used them.
-
-## Run it
-
-No install needed. From this folder:
-
-```bash
-python3 -m http.server 8000
-# or: npx serve .
+## Run
+```sh
+python -m http.server 8000
 ```
+Open http://localhost:8000. Use the Data preview control for 50, 0 or 250 jobs, and the theme button for light/dark. Filters, summary cards, client navigation, search, expandable groups, pagination and job details all use the original JSON.
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+## Design note
 
-## The data
+**Three questions at 10 am**
+1. Which jobs are overdue or due today?
+2. What is blocked or waiting for client review, and who owns the follow-up?
+3. What should the team tackle first?
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+**What I removed, grouped and moved:** I removed inactive navigation, not data. I grouped client, brand and ID under each title, placed type and full owner roles in a detail dialog, and collapsed completed jobs. I moved deadline and status totals above the queue, then sorted unresolved risks before today's deadlines, upcoming work and completed work. A blocked-and-overdue job appears once in the queue while retaining both labels. Overdue and other summary counts can overlap. Summary counts are workspace-wide; filters narrow the queue. Relative due labels and status text make urgency apparent without relying solely on color. On narrow screens, rows stack rather than requiring horizontal scrolling.
 
-You may add fields if your design needs them; say which and why.
+The app uses the supplied reference date (20 Nov 2026). Completed jobs do not count as late. Client review implies a client dependency, but blocked jobs have no recorded cause, so the app deliberately avoids guessing. All source data is preserved. Overloaded preview repeats the source with unique demo IDs and progressively reveals rows.
 
-## How to submit
+**AI use:** ChatGPT assisted with auditing the supplied data, exploring information hierarchy, implementation and automated tests. Design decisions were developed from the assignment's actual morning workflow, not from hard-coded mock metrics.
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+## Verify
+```sh
+node tests/logic.test.mjs
+```
+The original starter screenshot is in docs/starting-screen.png; fuller design notes are in docs/design-decisions.md.
 
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+## Deploy
+Use GitHub Pages from the main branch root, or import the repository into Vercel/Netlify as a static site (no build command).
