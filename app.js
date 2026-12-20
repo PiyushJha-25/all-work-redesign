@@ -1,52 +1,27 @@
-// Renders the "All work" page from data/work-items.json.
-// This is the starting point of the assignment: change anything you like.
-
-const STATUS_LABELS = {
-  todo: "To do",
-  in_progress: "In progress",
-  client_review: "Client review",
-  blocked: "Blocked",
-  done: "Done",
-};
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function formatDue(iso) {
-  const [, month, day] = iso.split("-").map(Number);
-  return `${MONTHS[month - 1]} ${day}`;
-}
-
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-}
-
-function renderRow(item, today) {
-  const done = item.status === "done";
-  const overdue = !done && item.due < today;
-  return `
-    <tr class="${done ? "is-done" : ""}">
-      <td class="id">${escapeHtml(item.id)}</td>
-      <td class="title">${escapeHtml(item.title)}</td>
-      <td class="client">${escapeHtml(item.client)}</td>
-      <td class="brand-cell">${escapeHtml(item.brand)}</td>
-      <td class="type">${escapeHtml(item.type)}</td>
-      <td><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${STATUS_LABELS[item.status]}</span></td>
-      <td><span class="priority ${item.priority}">${escapeHtml(item.priority)}</span></td>
-      <td class="owners">${item.owners.map(escapeHtml).join(" · ")}</td>
-      <td class="due ${overdue ? "is-overdue" : ""}">${formatDue(item.due)}</td>
-    </tr>`;
-}
-
-async function main() {
-  const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
-
-  const clients = [...new Set(items.map((i) => i.client))];
-  document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
-  document.getElementById("client-links").innerHTML = clients
-    .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
-    .join("");
-  document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
-}
-
-main();
+import {statuses,open,overdue,dueToday,lateDays,predicates,scenario,group,ordered,filterJobs} from './logic.mjs';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=v=>new Date(v+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const metricDefs=[['overdue','Overdue','red','◷','Past deadline'],['blocked','Blocked','amber','!','Needs unblocking'],['today','Due today','blue','◫','Deadline today'],['review','Client review','green','↗','Awaiting client feedback']];
+const groupDefs=[['attention','Needs attention','red','Overdue or blocked'],['today','Due today','blue','Due today, not blocked'],['review','Waiting for client','green','Pending client review'],['upcoming','Upcoming work','blue','Open, not overdue or blocked'],['completed','Completed','green','Finished jobs']];
+let today='',original=[],items=[],people={},clients=[],quick='all',collapsed=new Set(['completed']),limits={},mode='normal';
+const filters=()=>({quick,search:$('search').value,client:$('client').value,status:$('status').value,priority:$('priority').value,owner:$('owner').value});
+function setTheme(theme){document.documentElement.dataset.theme=theme;try{localStorage.setItem('studio-theme',theme)}catch{}$('theme').innerHTML=theme==='dark'?'☀ <span>Light</span>':'☾ <span>Dark</span>';$('theme').setAttribute('aria-label','Switch to '+(theme==='dark'?'light':'dark')+' theme')}
+let saved;try{saved=localStorage.getItem('studio-theme')}catch{}setTheme(saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+function options(el,values){el.insertAdjacentHTML('beforeend',values.map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join(''))}
+function nav(){const current=$('client').value;$('navCount').textContent=items.length;$('allNav').classList.toggle('selected',!current);$('clientNav').innerHTML=clients.map(c=>'<button class="nav-item '+(current===c.name?'selected':'')+'" data-client="'+esc(c.name)+'"><span class="client-dot"></span>'+esc(c.name)+'<span class="nav-count">'+items.filter(j=>j.client===c.name).length+'</span></button>').join('')}
+function metrics(){ $('metrics').innerHTML=metricDefs.map(([k,label,tone,icon,desc])=>'<button class="metric '+tone+'" data-quick="'+k+'" aria-pressed="'+(quick===k)+'"><span class="metric-top">'+label+'<span class="metric-icon" aria-hidden="true">'+icon+'</span></span><strong>'+items.filter(j=>predicates[k](j,today)).length+'</strong><small>'+desc+'</small></button>').join('');}
+function chips(){ $('quick').innerHTML=[['all','All work'],['overdue','Overdue'],['blocked','Blocked'],['today','Due today'],['review','Client review'],['urgent','Urgent open'],['done','Completed']].map(([k,l])=>'<button class="chip" data-quick="'+k+'" aria-pressed="'+(quick===k)+'">'+l+'</button>').join('')}
+function row(j){const late=overdue(j,today),blocked=j.status==='blocked',tone=blocked?'amber':j.status==='client_review'?'green':j.status==='done'?'green':'blue';const peopleText=j.owners.map(o=>esc(people[o]?.name||o)).join(', ');return '<article class="job '+(late?'risk':blocked?'blocked':'')+'"><div class="job-main"><span class="job-title">'+esc(j.title)+'</span><span class="job-meta">'+esc(j.client)+' · '+esc(j.brand)+' · '+esc(j.id)+'</span></div><div class="status-stack"><span class="tag '+tone+'">'+(blocked?'! ':'')+statuses[j.status]+'</span><span class="priority '+(j.priority==='urgent'?'urgent':'')+'">'+esc(j.priority[0].toUpperCase()+j.priority.slice(1))+' priority</span></div><div class="due-stack"><strong class="'+(late?'late':'')+'">'+(late?lateDays(j,today)+'d overdue':dueToday(j,today)?'Due today':date(j.due))+'</strong>'+(late||dueToday(j,today)?'<span class="job-meta">'+date(j.due)+'</span>':'')+'</div><div class="owner-list" aria-label="Owners: '+peopleText+'">'+j.owners.map(o=>'<span class="avatar" title="'+esc(people[o]?.name||o)+'">'+esc(o)+'</span>').join('')+'<span class="job-meta">'+esc(j.owners.map(o=>(people[o]?.name||o).split(' ')[0]).join(', '))+'</span></div><button class="detail" data-id="'+esc(j.id)+'" aria-label="Details for '+esc(j.id)+'">›</button></article>'}
+function render(){nav();metrics();chips();let f=filters(),shown=filterJobs(items,today,f,people);$('subtitle').textContent=items.length+' jobs across '+new Set(items.map(j=>j.client)).size+' clients · '+items.filter(open).length+' open';$('resultCount').textContent='Showing '+shown.length+' of '+items.length+' jobs · overview counts are workspace-wide';if(!shown.length){$('workList').innerHTML='<div class="empty"><span class="empty-symbol">✓</span><h3>'+(items.length?'No matching jobs':'No work in this dataset')+'</h3><p>'+(items.length?'Try adjusting your filters.':'Switch the data preview to normal or overloaded to explore the queue.')+'</p><button class="primary" id="emptyAction">'+(items.length?'Reset filters':'Show normal data')+'</button></div>';return}
+$('workList').innerHTML=groupDefs.map(([key,label,tone,desc])=>{let list=ordered(shown.filter(j=>group(j,today)===key),today);if(!list.length)return '';let isCollapsed=collapsed.has(key)&&!(quick==='done'&&key==='completed');let limit=limits[key]||8;return '<section class="group"><button class="group-head '+tone+'" data-group="'+key+'" aria-expanded="'+!isCollapsed+'">'+label+' <span class="group-count">'+list.length+'</span><small>'+desc+'</small><span class="chevron">'+(isCollapsed?'＋':'−')+'</span></button>'+(isCollapsed?'':'<div class="table-head"><span>Job / client</span><span>Status / priority</span><span>Deadline</span><span>Owners</span><span></span></div>'+list.slice(0,limit).map(row).join('')+(list.length>limit?'<button class="more" data-more="'+key+'">Show '+Math.min(12,list.length-limit)+' more · '+(list.length-limit)+' remaining</button>':''))+'</section>'}).join('')}
+function reset(){quick='all';for(const key of ['search','client','status','priority','owner'])$(key).value='';limits={};collapsed=new Set(['completed']);render()}
+function setMode(value){mode=value;items=scenario(original,mode);reset()}
+function setQuick(k){quick=quick===k?'all':k;limits={};if(k==='done')collapsed.delete('completed');render()}
+function details(id){const j=items.find(i=>i.id===id);if(!j)return;const rows=[['Job ID',j.id],['Client',j.client],['Brand',j.brand],['Type',j.type],['Status',statuses[j.status]],['Priority',j.priority],['Due',j.due],['Owners',j.owners.map(o=>people[o]?people[o].name+' ('+people[o].role+')':o).join(', ')],['Dependency',j.status==='client_review'?'Awaiting client review':j.status==='blocked'?'Blocked — reason and blocker not supplied':'No explicit external dependency recorded']];$('detailBody').innerHTML='<p class="muted small">JOB DETAILS</p><h2>'+esc(j.title)+'</h2><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>';$('details').showModal()}
+$('closeDetails').onclick=()=>$('details').close();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.quick)setQuick(b.dataset.quick);if(b.dataset.client){$('client').value=b.dataset.client;limits={};render()}if(b.dataset.group){const k=b.dataset.group;collapsed.has(k)?collapsed.delete(k):collapsed.add(k);render()}if(b.dataset.more){let k=b.dataset.more;limits[k]=(limits[k]||8)+12;render()}if(b.dataset.id)details(b.dataset.id);if(b.id==='emptyAction'){if(!items.length){$('scenario').value='normal';setMode('normal')}else reset()}});
+$('allNav').onclick=reset;$('reset').onclick=reset;$('scenario').onchange=e=>setMode(e.target.value);
+for(const key of ['search','client','status','priority','owner'])$(key).addEventListener(key==='search'?'input':'change',()=>{limits={};render()});
+async function main(){try{const [work,directory]=await Promise.all(['data/work-items.json','data/people-and-clients.json'].map(async p=>{const r=await fetch(p);if(!r.ok)throw Error('Unable to load '+p);return r.json()}));today=work.today;original=work.items;people=Object.fromEntries(directory.people.map(p=>[p.initials,p]));clients=directory.clients;options($('client'),clients.map(c=>[c.name,c.name]));options($('owner'),directory.people.map(p=>[p.initials,p.name]));options($('status'),Object.entries(statuses));options($('priority'),['urgent','high','normal','low'].map(p=>[p,p[0].toUpperCase()+p.slice(1)]));$('date').textContent=new Date(today+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});setMode('normal')}catch(err){$('subtitle').textContent='Failed to load work';$('workList').innerHTML='<div class="empty"><h3>Work data could not be loaded</h3><p>Run the project using a local HTTP server, then reload.</p></div>';console.error(err)}}main();
