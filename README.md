@@ -1,4 +1,4 @@
-# All work — Studio Workspace
+# All work — Atelier Ops
 
 A priority-first redesign of the supplied production work tracker. Built with native HTML, CSS and JavaScript; no dependencies or build step.
 
@@ -19,7 +19,7 @@ Open http://localhost:8000. Use the Data preview control for 50, 0 or 250 jobs, 
 
 The app uses the supplied reference date (20 Nov 2026). Completed jobs do not count as late. Client review implies a client dependency, but blocked jobs have no recorded cause, so the app deliberately avoids guessing. All source data is preserved. Overloaded preview repeats the source with unique demo IDs and progressively reveals rows.
 
-**AI use:** ChatGPT assisted with auditing the supplied data, exploring information hierarchy, implementation and automated tests. Design decisions were developed from the assignment's actual morning workflow, not from hard-coded mock metrics.
+**AI use:** Google Stitch provided visual references for the compact layout, typography and colour palette. ChatGPT assisted with auditing the supplied data, exploring information hierarchy, implementation and automated tests. Design decisions were developed from the assignment's actual morning workflow, not from hard-coded mock metrics.
 
 ## Verify
 ```sh

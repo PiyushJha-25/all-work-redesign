@@ -1,42 +1,49 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>All work | Studio Workspace</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>All work · Atelier Ops</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to work</a>
 <div class="shell">
-<aside class="sidebar">
-  <a href="#main" class="wordmark"><span class="logo">w<span>.</span></span> workspace</a>
-  <nav aria-label="Work navigation">
-    <p class="nav-label">WORKSPACE</p>
-    <button id="allNav" class="nav-item selected"><span class="nav-symbol">▤</span> All work <span id="navCount" class="nav-count"></span></button>
-    <p class="nav-label clients-label">CLIENTS</p><div id="clientNav"></div>
-  </nav>
-  <div class="side-bottom"><div class="avatar producer">RM</div><div><strong>Riya Menon</strong><small>Producer · Studio</small></div></div>
-</aside>
-<main id="main">
-  <header class="topbar"><div class="breadcrumb">Production <span>/</span> All work</div><button id="theme" class="icon-btn" aria-label="Switch to dark theme">☾ <span>Dark</span></button></header>
-  <div class="content">
-    <header class="heading"><div><p id="date" class="date"></p><h1>All work<span>.</span></h1><p id="subtitle" class="muted">Loading work…</p></div><label class="demo-label">Data preview<select id="scenario"><option value="normal">Normal · 50 jobs</option><option value="empty">Empty · 0 jobs</option><option value="overload">Overloaded · 250 jobs</option></select></label></header>
-    <section aria-label="Work overview" id="metrics" class="metrics"></section>
-    <section class="work-panel" aria-label="Work list">
-      <div class="panel-top"><div><h2>Work queue</h2><p id="resultCount" class="muted small" aria-live="polite"></p></div><button id="reset" class="text-btn">Clear filters</button></div>
+  <aside class="sidebar" id="navigation">
+    <div class="brand"><span class="cube" aria-hidden="true"></span>Atelier Ops</div>
+    <nav aria-label="Work navigation">
+      <p class="label">Views</p>
+      <button id="allNav" class="nav-item selected"><span aria-hidden="true">▦</span> All work <span id="navCount"></span></button>
+      <p class="label">Clients</p>
+      <div id="clientNav"></div>
+    </nav>
+    <div class="profile"><b>RM</b><div>Riya Menon<small>Studio producer</small></div></div>
+  </aside>
+  <main id="main">
+    <header>
+      <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Client navigation">☰</button>
+      <div class="heading"><h1>Workspace <em>—</em> All Work</h1><div class="sub"><span id="date"></span> · <span id="subtitle">Loading…</span></div></div>
+      <select id="scenario" aria-label="Data preview">
+        <option value="normal">Full studio (50)</option>
+        <option value="empty">Empty (0)</option>
+        <option value="overload">Overloaded (250)</option>
+      </select>
+      <button id="theme" aria-label="Switch theme">☾</button>
+    </header>
+    <div class="content">
+      <section id="metrics" aria-label="Workspace totals, select to filter"></section>
       <div class="filters">
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search jobs, clients, owners…" aria-label="Search jobs"></label>
-        <select id="client" aria-label="Filter by client"><option value="">All clients</option></select>
-        <select id="status" aria-label="Filter by status"><option value="">All statuses</option></select>
-        <select id="priority" aria-label="Filter by priority"><option value="">All priorities</option></select>
-        <select id="owner" aria-label="Filter by owner"><option value="">All owners</option></select>
+        <label class="search"><i aria-hidden="true"></i><input id="search" type="search" placeholder="Search jobs, clients or owners" aria-label="Search jobs"></label>
+        <select id="client" aria-label="Client"><option value="">All clients</option></select>
+        <select id="status" aria-label="Status"><option value="">All statuses</option></select>
+        <select id="priority" aria-label="Priority"><option value="">All priorities</option></select>
+        <select id="owner" aria-label="Owner"><option value="">All owners</option></select>
+        <button id="reset">Reset</button>
       </div>
-      <div id="quick" class="quick-filters" aria-label="Quick filters"></div>
-      <div id="workList"></div>
-    </section>
-    <footer>Studio Workspace · All dates use the supplied dataset reference date.</footer>
-  </div>
-</main>
+      <div class="summary"><span id="resultCount" aria-live="polite"></span><div id="quick"></div></div>
+      <section id="workList" aria-label="Work queue"></section>
+    </div>
+  </main>
 </div>
 <dialog id="details"><div id="detailBody"></div><button id="closeDetails" class="primary">Close details</button></dialog>
 <script type="module" src="app.js"></script>
