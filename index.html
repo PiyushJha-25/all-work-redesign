@@ -1,58 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All work · Workspace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All work | Studio Workspace</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
-
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
-
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
-    </nav>
-  </aside>
-
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </header>
-
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </main>
-
-  <script type="module" src="app.js"></script>
-</body>
-</html>
+<a class="skip" href="#main">Skip to work</a>
+<div class="shell">
+<aside class="sidebar">
+  <a href="#main" class="wordmark"><span class="logo">w<span>.</span></span> workspace</a>
+  <nav aria-label="Work navigation">
+    <p class="nav-label">WORKSPACE</p>
+    <button id="allNav" class="nav-item selected"><span class="nav-symbol">▤</span> All work <span id="navCount" class="nav-count"></span></button>
+    <p class="nav-label clients-label">CLIENTS</p><div id="clientNav"></div>
+  </nav>
+  <div class="side-bottom"><div class="avatar producer">RM</div><div><strong>Riya Menon</strong><small>Producer · Studio</small></div></div>
+</aside>
+<main id="main">
+  <header class="topbar"><div class="breadcrumb">Production <span>/</span> All work</div><button id="theme" class="icon-btn" aria-label="Switch to dark theme">☾ <span>Dark</span></button></header>
+  <div class="content">
+    <header class="heading"><div><p id="date" class="date"></p><h1>All work<span>.</span></h1><p id="subtitle" class="muted">Loading work…</p></div><label class="demo-label">Data preview<select id="scenario"><option value="normal">Normal · 50 jobs</option><option value="empty">Empty · 0 jobs</option><option value="overload">Overloaded · 250 jobs</option></select></label></header>
+    <section aria-label="Work overview" id="metrics" class="metrics"></section>
+    <section class="work-panel" aria-label="Work list">
+      <div class="panel-top"><div><h2>Work queue</h2><p id="resultCount" class="muted small" aria-live="polite"></p></div><button id="reset" class="text-btn">Clear filters</button></div>
+      <div class="filters">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search jobs, clients, owners…" aria-label="Search jobs"></label>
+        <select id="client" aria-label="Filter by client"><option value="">All clients</option></select>
+        <select id="status" aria-label="Filter by status"><option value="">All statuses</option></select>
+        <select id="priority" aria-label="Filter by priority"><option value="">All priorities</option></select>
+        <select id="owner" aria-label="Filter by owner"><option value="">All owners</option></select>
+      </div>
+      <div id="quick" class="quick-filters" aria-label="Quick filters"></div>
+      <div id="workList"></div>
+    </section>
+    <footer>Studio Workspace · All dates use the supplied dataset reference date.</footer>
+  </div>
+</main>
+</div>
+<dialog id="details"><div id="detailBody"></div><button id="closeDetails" class="primary">Close details</button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
